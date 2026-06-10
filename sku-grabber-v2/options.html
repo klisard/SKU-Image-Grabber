@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SKU Grabber — Settings</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { width: auto; max-width: 720px; margin: 0 auto; padding: 28px; }
+  h1 { font-size: 16px; margin-bottom: 18px; }
+  .group { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 16px; }
+  .group h2 { font-size: 13px; margin-bottom: 12px; color: var(--accent); }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { margin-bottom: 6px; }
+  .hint { color: var(--dim); font-size: 11px; margin-top: 5px; line-height: 1.4; }
+  .inline { display: flex; align-items: center; gap: 8px; }
+  .inline input[type=checkbox] { width: auto; accent-color: var(--accent); }
+  .inline label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .savebar { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0; display: flex; gap: 10px; align-items: center; }
+  .savebar button { flex: none; padding: 10px 20px; }
+  .savebar .msg { color: var(--ok); font-size: 12px; }
+  .warn { color: var(--err); font-size: 11px; margin-top: 5px; }
+  .order-item { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; margin-right: 6px; font-size: 12px; }
+  .order-item button { width: auto; flex: none; padding: 2px 6px; font-size: 11px; background: transparent; border: 1px solid var(--line); color: var(--dim); }
+</style>
+</head>
+<body>
+  <h1>SKU Image Grabber v2 — Settings</h1>
+
+  <div class="group">
+    <h2>Save location</h2>
+    <div class="field">
+      <label for="saveMode">Mode</label>
+      <select id="saveMode">
+        <option value="downloads">Downloads folder (subfolder, fast)</option>
+        <option value="fsa">Pick any folder (File System Access)</option>
+      </select>
+      <div class="hint" id="saveModeHint"></div>
+    </div>
+    <div class="field" id="downloadsOpts">
+      <label for="downloadsSubfolder">Subfolder inside Downloads</label>
+      <input type="text" id="downloadsSubfolder" placeholder="products/{sku}">
+      <div class="hint">Tokens: <code>{sku}</code> <code>{product}</code>. Created automatically. Cannot point outside Downloads.</div>
+      <div class="inline" style="margin-top:10px">
+        <input type="checkbox" id="skipSavePrompt">
+        <label for="skipSavePrompt">Don't ask where to save (download silently)</label>
+      </div>
+    </div>
+    <div class="field" id="fsaOpts">
+      <button class="ghost" id="pickDir" style="width:auto;flex:none;padding:9px 16px">📁 Choose folder…</button>
+      <span class="hint" id="fsaState" style="margin-left:8px"></span>
+      <div class="warn">Permission may need re-granting from the session page after a browser restart.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>File naming</h2>
+    <div class="field">
+      <label for="filenameTemplate">Filename template</label>
+      <input type="text" id="filenameTemplate" placeholder="{sku} ({n}).{ext}">
+      <div class="hint">Tokens: <code>{sku}</code> <code>{n}</code> (1-based index) <code>{ext}</code> <code>{product}</code>.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Format conversion</h2>
+    <div class="inline">
+      <input type="checkbox" id="convertEnabled">
+      <label for="convertEnabled">Convert images on download</label>
+    </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field">
+        <label for="convertTarget">Convert to</label>
+        <select id="convertTarget">
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="convertQuality">Quality (JPG/WebP): <span id="qval"></span></label>
+        <input type="range" id="convertQuality" min="0.3" max="1" step="0.01" style="width:100%">
+      </div>
+    </div>
+    <div class="inline">
+      <input type="checkbox" id="convertOnlyIfDifferent">
+      <label for="convertOnlyIfDifferent">Skip re-encoding if already the target format</label>
+    </div>
+    <div class="hint">Output is limited to JPG / PNG / WebP (browser limitation — AVIF/GIF can't be written).</div>
+  </div>
+
+  <div class="group">
+    <h2>SKU auto-detect</h2>
+    <div class="inline">
+      <input type="checkbox" id="skuAutoDetect">
+      <label for="skuAutoDetect">Suggest a SKU automatically</label>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>Source priority (first match wins)</label>
+      <div id="orderBox"></div>
+      <div class="hint"><b>group</b> = Chrome tab-group name · <b>regex</b> = match against tab URL · <b>heuristic</b> = SKU-looking token in page title/URL.</div>
+    </div>
+    <div class="field">
+      <label for="skuUrlRegex">URL regex (for the “regex” source)</label>
+      <input type="text" id="skuUrlRegex" placeholder="e.g. /product/([A-Z0-9]+)">
+      <div class="hint">If it has a capture group, group 1 is used; otherwise the whole match.</div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Multi-SKU & export</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="multiSkuMode">Multi-SKU workflow</label>
+        <select id="multiSkuMode">
+          <option value="both">Both (tab groups + add-to-session)</option>
+          <option value="groups">Tab groups only</option>
+          <option value="session">Add-to-session only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="exportFormat">Export format</label>
+        <select id="exportFormat">
+          <option value="json">JSON</option>
+          <option value="csv">CSV</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Tab detection</h2>
+    <div class="field">
+      <label for="tabImageRegex">Image-tab URL regex</label>
+      <input type="text" id="tabImageRegex">
+      <div class="hint">A tab counts as an image if its URL matches this.</div>
+    </div>
+    <div class="inline">
+      <input type="checkbox" id="includeAllTabsDefault">
+      <label for="includeAllTabsDefault">Default: include all tabs (not just direct images)</label>
+    </div>
+    <div class="inline" style="margin-top:10px">
+      <input type="checkbox" id="closeTabsAfter">
+      <label for="closeTabsAfter">Default: close tabs after download/add</label>
+    </div>
+  </div>
+
+  <div class="savebar">
+    <button class="primary" id="save">Save settings</button>
+    <button class="ghost" id="reset" style="flex:none;width:auto">Reset to defaults</button>
+    <span class="msg" id="msg"></span>
+  </div>
+
+<script type="module" src="options.js"></script>
+</body>
+</html>

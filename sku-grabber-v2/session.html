@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SKU Grabber — Session</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { width: auto; max-width: 880px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 16px; margin-bottom: 4px; }
+  .sub { color: var(--dim); font-size: 12px; margin-bottom: 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+  .bar button { flex: none; padding: 9px 14px; }
+  .bar .spacer { flex: 1; }
+  .pill { font-size: 11px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .pill b { color: var(--accent); }
+
+  .product { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .product-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .product-head input.sku { flex: none; width: 160px; }
+  .product-head input.name { flex: 1; }
+  .product-head .rm { flex: none; background: transparent; border: 1px solid var(--line); color: var(--err); width: auto; padding: 8px 10px; }
+  .imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .thumb { position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #0e0f12; }
+  .thumb img { width: 100%; height: 90px; object-fit: contain; display: block; background: #0e0f12; }
+  .thumb .meta { display: flex; gap: 6px; padding: 6px; font-size: 10px; }
+  .thumb .meta button { flex: 1; padding: 4px; font-size: 10px; }
+  .thumb .role { position: absolute; top: 4px; left: 4px; font-size: 9px; background: rgba(0,0,0,.6); color: var(--accent); padding: 2px 5px; border-radius: 4px; }
+  .role.main { color: var(--ok); }
+
+  .groups { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 18px; }
+  .groups h2 { font-size: 13px; margin-bottom: 8px; }
+  .group-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .group-row:last-child { border: none; }
+  .group-row .gt { flex: 1; color: var(--text); }
+  .group-row .gn { color: var(--dim); }
+
+  #status { font-size: 13px; }
+  .progress { height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 10px 0; display: none; }
+  .progress.show { display: block; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  .empty-session { text-align: center; color: var(--dim); padding: 40px; border: 1px dashed var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>SKU Grabber — Session</h1>
+  <div class="sub" id="modeline">—</div>
+
+  <div class="bar">
+    <button class="primary" id="btnDownloadAll">⬇ Download all</button>
+    <button class="ghost" id="btnExportAll">Export all</button>
+    <button class="ghost" id="btnPickDir" style="display:none">📁 Pick folder</button>
+    <button class="ghost" id="btnImportGroups">Import tab groups</button>
+    <span class="spacer"></span>
+    <span class="pill" id="stat">0 products · 0 images</span>
+    <button class="ghost" id="btnClear" style="flex:none;width:auto">Clear</button>
+    <button class="ghost" id="btnSettings" style="flex:none;width:auto">⚙ Settings</button>
+  </div>
+
+  <div class="progress" id="progress"><i></i></div>
+  <div id="status"></div>
+
+  <div class="groups" id="groupsBox" style="display:none">
+    <h2>Tab groups in this window</h2>
+    <div id="groupsList"></div>
+  </div>
+
+  <div id="products"></div>
+
+<script type="module" src="session.js"></script>
+</body>
+</html>
