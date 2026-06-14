@@ -9,7 +9,7 @@ Two versions live in this repo:
 | Folder | Version | Description |
 |---|---|---|
 | `sku-grabber/` | v1 | Simple, single-product: grab image tabs, type a SKU, download or copy JSON. |
-| `sku-grabber-v2/` | v2 | Full-featured: multi-SKU sessions, tab groups, auto-detect SKU, format conversion, JSON/CSV export, save anywhere. |
+| `sku-grabber-v2/` | v2 | Full-featured: multi-SKU sessions, tab groups, auto-detect SKU, format conversion, JSON/CSV export, save anywhere. **[Available on the Chrome Web Store](https://chromewebstore.google.com/detail/djomoebkebgaodjcmljhobdlebgnhehg).** |
 
 ---
 
@@ -36,7 +36,9 @@ rest.
 
 ## v2 — Full-featured (`sku-grabber-v2/`)
 
-**Install:** `chrome://extensions` → Developer mode → Load unpacked → `sku-grabber-v2/`
+**Install (Chrome Web Store):** [Add to Chrome](https://chromewebstore.google.com/detail/djomoebkebgaodjcmljhobdlebgnhehg) — one click, auto-updates.
+
+**Install (from source):** `chrome://extensions` → Developer mode → Load unpacked → `sku-grabber-v2/`
 
 ### Features (all toggleable in Settings)
 
